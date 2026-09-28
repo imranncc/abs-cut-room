@@ -1,0 +1,18 @@
+{
+  "essays": [
+    {
+      "id": "essay-library", "commentThreadId": "essay-library--sample", "version": "sample",
+      "school": "TMU", "code": "A", "title": "Changing a routine",
+      "prompt": "Describe a time you revised a plan after hearing from someone else.",
+      "limit": {"words": 100},
+      "draft": "At puzzle club I read the rules aloud, then handed out the cards. One visitor asked to see the first clue before the explanation. The next week we tried a practice round together. By the end, the visitors were explaining the game to newcomers."
+    },
+    {
+      "id": "essay-seeds", "commentThreadId": "essay-seeds--sample", "version": "sample",
+      "school": "NOSM", "code": "B", "title": "Learning from a neighbour",
+      "prompt": "What did a small project teach you about communication?",
+      "limit": {"characters": 500, "words": 75, "approximateWords": true},
+      "draft": "I sorted seed packets by plant family. A neighbour pointed out that most visitors wanted to know what they could grow on a balcony. We added a tray for small spaces and a drawing of the pot each plant would need."
+    }
+  ]
+}

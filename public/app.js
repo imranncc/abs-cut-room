@@ -41,7 +41,7 @@ import {createSectionModel} from './review-model.js?v=2101a972a2eb';
       loadFailure=null;$("#access-recovery").hidden=true;$("#storage-note").textContent='Loading…';
       try{
         const data=invitation?await window.ABS.unlock(invitation):await window.ABS.loadSketch();
-        build(data);setStatus('Enter your name to open your review.');
+        build(data);setStatus('Enter an alias to open your review.');
         return true;
       }catch(error){showLoadError(error);return false;}
       finally{loading=null;}
@@ -85,7 +85,7 @@ import {createSectionModel} from './review-model.js?v=2101a972a2eb';
 
   }
 
-  function locked(){nameInput.focus();setStatus("Enter your name to open your review.","warn");}
+  function locked(){nameInput.focus();setStatus("Enter an alias to open your review.","warn");}
 
   function cutCount(secId){
     var n=0, s=SECTIONS.filter(function(x){return x.id===secId;})[0];
@@ -148,7 +148,7 @@ import {createSectionModel} from './review-model.js?v=2101a972a2eb';
       moveLabel.appendChild(picker);rc.appendChild(moveLabel);
       if(!started){
         var unlock=el('button','btn ghost section-unlock','Open review to move');unlock.type='button';
-        unlock.addEventListener('click',function(){nameInput.scrollIntoView({block:'center',behavior:'smooth'});nameInput.focus();setStatus('Enter your name and click Open my review to enable section changes.');});
+        unlock.addEventListener('click',function(){nameInput.scrollIntoView({block:'center',behavior:'smooth'});nameInput.focus();setStatus('Enter an alias and click Open my review to enable section changes.');});
         rc.appendChild(unlock);
       }
       card.appendChild(rc);
@@ -176,7 +176,7 @@ import {createSectionModel} from './review-model.js?v=2101a972a2eb';
         var btn=el("button","verdict",p[1]); btn.type="button"; btn.dataset.v=p[0];
         btn.setAttribute("aria-pressed", state.verdicts[e.id]===p[0]?"true":"false");
         btn.addEventListener("click",function(){
-          if(!started){nameInput.focus();setStatus("Enter your name before reviewing.","warn");return;}
+          if(!started){nameInput.focus();setStatus("Enter an alias before reviewing.","warn");return;}
           state.verdicts[e.id]=(state.verdicts[e.id]===p[0])?null:p[0];
           paint(sec); tally(); queue();
         });
@@ -202,7 +202,7 @@ import {createSectionModel} from './review-model.js?v=2101a972a2eb';
   function paintAll(){ if(ready){SECTIONS.forEach(paint);host.querySelectorAll(".sechead > .lede").forEach(function(n){n.hidden=Object.keys(state.sectionMoves).length>0;});} }
 
   function move(sec, idx, dir){
-    if(!started){nameInput.focus();setStatus("Enter your name before ranking.","warn");return;}
+    if(!started){nameInput.focus();setStatus("Enter an alias before ranking.","warn");return;}
     var a=curOrder(sec.id), j=idx+dir;
     if(j<0||j>=a.length) return;
     var t=a[idx]; a[idx]=a[j]; a[j]=t;
@@ -232,7 +232,7 @@ import {createSectionModel} from './review-model.js?v=2101a972a2eb';
   var timer=null, saving=false, dirty=false, generation=0, retryDelay=1500, saveBlocked=false;
   function snapshot(){return thaw({name:state.name,updatedAt:new Date().toISOString(),view:state.view,orderGen:state.orderGen,orderOtt:state.orderOtt,verdicts:state.verdicts,threads:state.threads,sectionMoves:state.sectionMoves,essayDrafts:state.essayDrafts,notebook:state.notebook});}
   function queue(){
-    if(!started){setStatus("Enter your name above to start your review.","warn");return;}
+    if(!started){setStatus("Enter an alias above to start your review.","warn");return;}
     dirty=true;generation++;
     try{window.ABS.draft(snapshot());}catch{}
     if(saveBlocked)return;
@@ -260,7 +260,7 @@ import {createSectionModel} from './review-model.js?v=2101a972a2eb';
   window.addEventListener("online",function(){if(dirty&&!saveBlocked){clearTimeout(timer);save();}});
   window.addEventListener("beforeunload",function(ev){if(started&&dirty){ev.preventDefault();ev.returnValue="";}});
   var nameInput=$("#rev-name"), startBtn=$("#rev-start");
-  nameInput.value=new URLSearchParams(location.hash.slice(1)).get("name")||"";
+  nameInput.value="Blue";
 
   async function begin(){
     if(!ready){
@@ -269,13 +269,13 @@ import {createSectionModel} from './review-model.js?v=2101a972a2eb';
         return;
       }
     }
-    const n=nameInput.value.trim();if(!n){nameInput.focus();setStatus("Enter your name to open your review.","warn");return;}
+    const n=nameInput.value.trim();if(!n){nameInput.focus();setStatus("Enter an alias to open your review.","warn");return;}
     if(n.length>100){setStatus("Please use a shorter name.","warn");return;}
     if(started){setStatus("Your review is open. Changes save automatically.");return;}
     startBtn.disabled=true;startBtn.textContent="Opening…";setStatus("Opening your review…");$("#storage-note").textContent="Opening your review…";
     try{
       const d=await window.ABS.open(n);
-      if(!d?.name&&!n){startBtn.disabled=false;nameInput.focus();setStatus("Enter a name for your feedback.","warn");return;}
+      if(!d?.name&&!n){startBtn.disabled=false;nameInput.focus();setStatus("Enter an alias for your feedback.","warn");return;}
       state.name=d?.name||n;nameInput.value=state.name;nameInput.readOnly=true;startBtn.textContent="Signed in";
 
       if(d){state.essayDrafts=thaw(d.essayDrafts)||{};state.verdicts=thaw(d.verdicts)||{};state.threads=thaw(d.threads)||{};state.notebook=d.notebook||"";nb.value=state.notebook;

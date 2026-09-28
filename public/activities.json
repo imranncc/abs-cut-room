@@ -1,0 +1,17 @@
+{
+  "meta": {"cap": 32, "ottMax": 3, "titleLimit": 48},
+  "sections": [
+    {"id": "community", "name": "Community service", "entries": [
+      {"id": "library", "ref": "A1", "t": "Library puzzle club", "meta": "Sampletown Library", "d": "Tested large-print puzzle cards with visitors and revised the clues after each session."},
+      {"id": "garden", "ref": "A2", "t": "Seed exchange", "d": "Sorted donated seeds and illustrated planting instructions for new gardeners."},
+      {"id": "radio", "ref": "A3", "t": "Community radio", "d": "Edited audio descriptions of local events for a weekly bulletin."},
+      {"id": "bikes", "ref": "A4", "t": "Bike repair nights", "d": "Paired first-time visitors with volunteers and set up a tool-return station."}
+    ]},
+    {"id": "work", "name": "Employment", "entries": [
+      {"id": "theatre", "ref": "B1", "t": "Theatre usher", "d": "Walked through the venue with new ushers and marked accessible routes on the seating plan."}
+    ]},
+    {"id": "awards", "name": "Awards and Accomplishments", "entries": [
+      {"id": "poster", "ref": "C1", "t": "Poster design prize", "d": "Designed a map of quiet spaces for a fictional town fair.", "extra": "Selected from twelve sample submissions."}
+    ]}
+  ]
+}

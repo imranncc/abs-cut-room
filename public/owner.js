@@ -1,5 +1,6 @@
 const status=document.querySelector('#status'),host=document.querySelector('#reviews');
-const params=new URLSearchParams(location.hash.slice(1)), admin=params.get('admin');
+import {demoStore} from './demo-store.js';
+const store = demoStore(localStorage);
 const fields={description:'Description (award name)',qualifications:'Qualifications',competition:'Competition involved',comment:'Comment',suggestion:'Suggested wording'};
 const node=(tag,text)=>{const el=document.createElement(tag);el.textContent=text;return el;};
 let entries=new Map(),sectionNames=new Map(),origins=new Map(),reviews=[];
@@ -8,16 +9,13 @@ const amount=(n,label)=>`${n} ${label}${n===1?'':'s'}`;
 const counts=d=>{let abs=0,essays=0;for(const [id,m] of Object.entries(d.threads||{})){if(isEssay(id))essays+=m.length;else abs+=m.length;}return {abs,essays,drafts:Object.keys(d.essayDrafts||{}).length};};
 const reviewerSelect=document.querySelector("#reviewer"),viewSelect=document.querySelector("#view");
 async function loadLabels(){
- const key=params.get('key');if(!key)return;
- const decode=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
- const packet=await fetch('sketch.enc.json',{cache:'no-store'}).then(r=>r.json());
- const cryptoKey=await crypto.subtle.importKey('raw',decode(key),'AES-GCM',false,['decrypt']);
- const data=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:decode(packet.iv)},cryptoKey,decode(packet.ciphertext))));
- try{
-  const essayPacket=await fetch('essays.enc.json',{cache:'no-store'}).then(r=>r.json());
-  const essayData=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:decode(essayPacket.iv)},cryptoKey,decode(essayPacket.ciphertext))));
-  for(const e of essayData.essays){entries.set(e.id,{ref:e.code||e.school,t:e.title+' · Working draft / general feedback'});entries.set(e.commentThreadId||e.id+'--v7',{ref:e.code||e.school,t:e.title});for(const v of e.versions||[])entries.set(e.id+'--'+v.id,{ref:e.code||e.school,t:e.title+' · '+v.label});}
- }catch{}
+ const data=await fetch('activities.json').then(r=>r.json());
+ const essayData=await fetch('responses.json').then(r=>r.json());
+ for (const essay of essayData.essays) {
+   const label = {ref: essay.code, t: essay.title};
+   entries.set(essay.id, label);
+   entries.set(essay.commentThreadId, label);
+ }
  for(const section of data.sections){sectionNames.set(section.id,section.name);for(const e of section.entries){entries.set(e.id,e);origins.set(e.id,section.id);}}
 }
 function title(id){const base=id.split('--')[0],e=entries.get(id)||entries.get(base);return e?`${e.ref} · ${e.t}${e.project?' — '+e.project:''}`:id;}
@@ -60,15 +58,15 @@ function showReviews(){
  draw();
 }
 reviewerSelect.addEventListener('change',draw);viewSelect.addEventListener('change',draw);
-const labelsReady=loadLabels().catch(()=>{});
-document.querySelector('#files').addEventListener('change',async e=>{await labelsReady;for(const f of e.target.files){try{reviews.push(JSON.parse(await f.text()));showReviews();status.textContent='Review file loaded.';}catch{status.textContent='Could not read '+f.name;}}});
-async function load(){try{
- if(['localhost','127.0.0.1','[::1]'].includes(location.hostname))throw Error('Local preview does not connect to the live feedback inbox.');
- if(!admin)throw Error('This inbox requires the owner’s private admin link. Reviewer links cannot open it.');
- status.textContent='Loading private feedback…';await labelsReady;
- const config=await fetch('config.json',{cache:'no-store'}).then(r=>r.json());if(!config.apiBase)throw Error('Online feedback storage is not connected yet.');
- const response=await fetch(config.apiBase.replace(/\/$/,'')+'/admin/reviews',{headers:{Authorization:'Bearer '+admin}});if(!response.ok)throw Error('Access denied or service unavailable. Check your admin link.');
- const result=await response.json();reviews=result.reviews;showReviews();status.textContent=result.reviews.length+' private reviews · refreshed '+new Date().toLocaleTimeString();
-}catch(e){status.textContent=e.message;}}
-document.querySelector('#load').addEventListener('click',load);
-if(admin)load();else status.textContent='Private admin access required.';
+async function load() {
+  try {
+    await loadLabels();
+    reviews = store.reviews();
+    showReviews();
+    status.textContent = reviews.length ? 'Showing feedback saved on this device.' : 'Open a review and leave feedback to get started.';
+  } catch {
+    status.textContent = 'Could not read the local reviews.';
+  }
+}
+document.querySelector('#load').addEventListener('click', load);
+load();

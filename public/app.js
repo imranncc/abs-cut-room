@@ -29,18 +29,17 @@ import {createSectionModel} from './review-model.js?v=2101a972a2eb';
   function showLoadError(error){
     loadFailure=error;$("#access-recovery").hidden=false;
     $("#access-message").textContent=error.message;
-    $("#invitation-fields").hidden=!['invitation','invalid-invitation'].includes(error.code);
     $("#storage-note").textContent='';
     if($("#boot"))$("#boot").textContent='';
     $("#essays").textContent='';
     setStatus('Review not open.','warn');
   }
-  async function loadApplication(invitation){
+  async function loadApplication(){
     if(loading)return loading;
     loading=(async()=>{
       loadFailure=null;$("#access-recovery").hidden=true;$("#storage-note").textContent='Loading…';
       try{
-        const data=invitation?await window.ABS.unlock(invitation):await window.ABS.loadSketch();
+        const data=await window.ABS.loadSketch();
         build(data);setStatus('Enter an alias to open your review.');
         return true;
       }catch(error){showLoadError(error);return false;}
@@ -265,7 +264,6 @@ import {createSectionModel} from './review-model.js?v=2101a972a2eb';
   async function begin(){
     if(!ready){
       if(!await loadApplication()){
-        if(!$("#invitation-fields").hidden)$("#invitation-link").focus();
         return;
       }
     }
@@ -293,12 +291,6 @@ import {createSectionModel} from './review-model.js?v=2101a972a2eb';
     try{window.ABS.close();}catch(error){setStatus(error.message,'warn');}
   });
   $("#retry-load").onclick=()=>loadApplication();
-  $("#unlock-review").onclick=async()=>{
-    const button=$("#unlock-review");button.disabled=true;
-    try{if(await loadApplication($("#invitation-link").value.trim())){$("#invitation-link").value='';if(nameInput.value.trim())await begin();}}finally{button.disabled=false;}
-  };
-  $("#invitation-link").onkeydown=event=>{if(event.key==='Enter'){event.preventDefault();$("#unlock-review").click();}};
-  window.addEventListener('hashchange',()=>{if(!ready&&new URLSearchParams(location.hash.slice(1)).has('key'))loadApplication(location.href);});
   loadApplication();
   startBtn.addEventListener("click",begin);
   nameInput.addEventListener("keydown",function(ev){ if(ev.key==="Enter"){ ev.preventDefault(); begin(); } });

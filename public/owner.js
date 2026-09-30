@@ -70,3 +70,9 @@ async function load() {
 }
 document.querySelector('#load').addEventListener('click', load);
 load();
+
+document.querySelector('#clear').addEventListener('click', () => {
+  if (!confirm('Remove all sample feedback from this browser?')) return;
+  store.clear();
+  load();
+});

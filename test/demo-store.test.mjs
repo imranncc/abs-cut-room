@@ -21,3 +21,11 @@ test('aliases reopen only their own local feedback', () => {
   assert.equal(store.open('Green'), null);
   assert.equal(store.reviews().length, 1);
 });
+
+test('clearing the demo preserves other browser data', () => {
+  const {store, rows} = setup();
+  store.save({name: 'Blue'});
+  store.save({name: 'Green'});
+  store.clear();
+  assert.deepEqual([...rows.keys()], ['unrelated']);
+});

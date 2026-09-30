@@ -1,1 +1,10 @@
-{"name":"abs-cut-room","private":true,"type":"module","scripts":{"test":"node --test test/*.test.mjs","preview":"node scripts/serve.mjs"},"engines":{"node":">=22"}}
+{
+  "name": "abs-cut-room",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test --test-concurrency=1 test/*.test.mjs",
+    "preview": "node scripts/serve.mjs"
+  },
+  "engines": { "node": ">=22.13.0" }
+}
